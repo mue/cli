@@ -4,9 +4,11 @@ const wallpaper = require('wallpaper');
 const download = require('download');
 const got = require('got');
 const fs = require('fs');
+const clipboard = require('clipboardy');
 //require('console-jpeg').attachTo(console);
 
 const args = process.argv.slice(2, 3)[0];
+const arg2 = process.argv.slice(3, 4)[0].replace('--', '');
 
 const changeWallpaper = async () => {
     if (!fs.existsSync('./images')) fs.mkdirSync('./images');
@@ -20,7 +22,9 @@ const changeWallpaper = async () => {
 const sendQuote = async () => {
     let apidata = await got('https://api.muetab.xyz/getQuote');
     apidata = JSON.parse(apidata.body);
-    console.log(`"${apidata.quote}" - ${apidata.author}`);
+    let quote = `"${apidata.quote}" - ${apidata.author}`;
+    if (arg2 === 'copy') await clipboard.write(quote);
+    console.log(quote);
 }
 
 const sendImage = async () => {
