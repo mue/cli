@@ -1,0 +1,36 @@
+[package]
+name = "mue-cli"
+version = "0.1.0"
+edition = "2024"
+description = "Mue for the command line"
+authors = ["The Mue Authors"]
+homepage = "https://muetab.com"
+license = "MIT"
+
+[[bin]]
+name = "mue"
+path = "src/main.rs"
+
+[dependencies]
+anstream = "1"
+anyhow = "1"
+arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
+chrono = "0.4"
+clap = { version = "4", features = ["derive"] }
+dirs = "7"
+fastrand = "2"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+inquire = "0.9"
+owo-colors = "4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+supports-color = "3"
+textwrap = "0.16"
+ureq = { version = "3", features = ["json"] }
+viuer = "0.15"
+wallpaper = "3"
+whoami = "2"
+
+[profile.release]
+lto = "thin"
+strip = true
