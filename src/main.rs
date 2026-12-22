@@ -15,9 +15,11 @@ use serde_json::Value;
 use api::{format_quote, text};
 use config::{Config, Mue, QUALITIES};
 
-/// Mue for the command line. Run without a command for a new tab in your terminal.
 #[derive(Parser)]
-#[command(version)]
+#[command(
+    version,
+    about = "Mue for the command line. Run without a command for a new tab in your terminal"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Cmd>,
@@ -25,62 +27,64 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Set the wallpaper to a random Mue photo, or to your own file
-    #[command(args_conflicts_with_subcommands = true)]
+    #[command(
+        args_conflicts_with_subcommands = true,
+        about = "Set the wallpaper to a random Mue photo, or to your own file"
+    )]
     Wallpaper {
         #[command(subcommand)]
         action: Option<WallpaperCmd>,
+        #[arg(help = "Your own image")]
         file: Option<PathBuf>,
-        /// Such as landscapes, architecture, plants or animals
-        #[arg(long, conflicts_with = "file")]
+        #[arg(
+            long,
+            conflicts_with = "file",
+            help = "Such as landscapes, architecture, plants or animals"
+        )]
         category: Option<String>,
         #[arg(long, value_parser = QUALITIES)]
         quality: Option<String>,
     },
-    /// Show details of the last photo set with `mue wallpaper`
+    #[command(about = "Show details of the last photo set with `mue wallpaper`")]
     Info {
-        #[arg(long)]
+        #[arg(long, help = "Print as JSON")]
         json: bool,
     },
-    /// Print a random quote
+    #[command(about = "Print a random quote")]
     Quote {
-        /// Language code, such as en or fr. Skips quote packs
-        #[arg(long)]
+        #[arg(long, help = "Language code, such as en or fr. Skips quote packs")]
         lang: Option<String>,
-        /// Copy it to the clipboard too
-        #[arg(long)]
+        #[arg(long, help = "Copy it to the clipboard too")]
         copy: bool,
-        #[arg(long)]
+        #[arg(long, help = "Print as JSON")]
         json: bool,
     },
-    /// Show the weather
+    #[command(about = "Show the weather")]
     Weather {
-        /// Defaults to the city in `mue config`
+        #[arg(help = "Defaults to the city in `mue config`")]
         city: Option<String>,
-        #[arg(long)]
+        #[arg(long, help = "Print as JSON")]
         json: bool,
     },
-    /// Browse and add quote and photo packs
+    #[command(about = "Browse, add and make quote and photo packs")]
     Marketplace {
         #[command(subcommand)]
         action: Option<marketplace::Cmd>,
     },
-    /// Show or change options. Use "" to clear one
+    #[command(about = "Show or change options. Use \"\" to clear one")]
     Config(Config),
-    /// Gets the next greeting ready in the background
     #[command(hide = true)]
     Refresh,
 }
 
 #[derive(Subcommand)]
 enum WallpaperCmd {
-    /// Go back to the wallpaper before
+    #[command(about = "Go back to the wallpaper before")]
     Undo,
-    /// Save the current wallpaper to your pictures
+    #[command(about = "Save the current wallpaper to your pictures")]
     Save,
 }
 
-/// Mue's orange.
 fn brand() -> Style {
     Style::new().truecolor(0xff, 0x7a, 0x4d).bold()
 }
@@ -100,6 +104,7 @@ fn main() -> Result<()> {
             wallpaper::set_photo(&mue, &photo)?;
             print_photo(&photo);
         }
+
         Some(Cmd::Info { json }) => {
             let photo =
                 wallpaper::details(&mue).context("no Mue photo set, try `mue wallpaper`")?;
@@ -109,6 +114,7 @@ fn main() -> Result<()> {
                 print_photo(&photo);
             }
         }
+
         Some(Cmd::Quote { lang, copy, json }) => {
             let quote = mue.quote(lang.as_deref())?;
             let formatted = format_quote(&quote);
@@ -117,15 +123,18 @@ fn main() -> Result<()> {
                 arboard::Clipboard::new()?.set_text(formatted)?;
             }
         }
+
         Some(Cmd::Weather { city, json }) => {
             let city = city.as_deref().or(mue.option("city"));
             let weather = api::weather(city.context("which city? Try `mue weather London`")?)?;
+
             if json {
                 println!("{weather}");
             } else {
                 mue.print_weather(&weather);
             }
         }
+
         Some(Cmd::Marketplace { action }) => marketplace::run(&mue, action)?,
         Some(Cmd::Config(changes)) => mue.configure(changes)?,
     }
@@ -135,10 +144,13 @@ fn main() -> Result<()> {
 fn print_photo(photo: &Value) {
     let location = text(photo, "/location/name").unwrap_or("Unknown location");
     let photographer = text(photo, "/photographer").unwrap_or("Unknown");
+
     println!("{} by {photographer}", location.style(brand()));
+
     if let Some(camera) = text(photo, "/camera") {
         println!("{}", camera.dimmed());
     }
+
     if let Some(id) = text(photo, "/id") {
         println!("{}", format!("https://mue.photos/p/{id}").dimmed());
     }

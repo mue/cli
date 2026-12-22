@@ -6,6 +6,7 @@ description = "Mue for the command line"
 authors = ["The Mue Authors"]
 homepage = "https://muetab.com"
 license = "MIT"
+repository = "https://github.com/mue/cli"
 
 [[bin]]
 name = "mue"
@@ -34,3 +35,6 @@ whoami = "2"
 [profile.release]
 lto = "thin"
 strip = true
+
+[profile.dist]
+inherits = "release"

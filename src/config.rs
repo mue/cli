@@ -1,5 +1,3 @@
-//! Options, and the folder they are saved in.
-
 use std::{fs, path::PathBuf};
 
 use anstream::println;
@@ -18,37 +16,28 @@ pub const QUALITIES: [&str; 4] = ["original", "high", "normal", "datasaver"];
 
 #[derive(Args, Serialize)]
 pub struct Config {
-    /// What to call you
-    #[arg(long)]
+    #[arg(long, help = "What to call you")]
     name: Option<String>,
-    /// Where to show the weather for
-    #[arg(long)]
+    #[arg(long, help = "Where to show the weather for")]
     city: Option<String>,
-    #[arg(long, value_parser = ["metric", "imperial"])]
+    #[arg(long, value_parser = ["metric", "imperial"], help = "Temperature and wind units")]
     units: Option<String>,
-    #[arg(long, value_parser = ["12", "24"])]
+    #[arg(long, value_parser = ["12", "24"], help = "12 or 24-hour clock")]
     clock: Option<String>,
-    /// Quote language, such as en or fr
-    #[arg(long)]
+    #[arg(long, help = "Quote language, such as en or fr")]
     lang: Option<String>,
-    /// Photo category, such as landscapes
-    #[arg(long)]
+    #[arg(long, help = "Photo category, such as landscapes")]
     category: Option<String>,
-    /// Wallpaper quality
-    #[arg(long, value_parser = QUALITIES)]
+    #[arg(long, value_parser = QUALITIES, help = "Wallpaper quality")]
     quality: Option<String>,
-    /// Show a photo in the greeting
-    #[arg(long, value_parser = ["on", "off"])]
+    #[arg(long, value_parser = ["on", "off"], help = "Show a photo in the greeting")]
     photo: Option<String>,
-    /// Show a quote in the greeting
-    #[arg(long, value_parser = ["on", "off"])]
+    #[arg(long, value_parser = ["on", "off"], help = "Show a quote in the greeting")]
     quote: Option<String>,
-    /// Show tips on what to try next
-    #[arg(long, value_parser = ["on", "off"])]
+    #[arg(long, value_parser = ["on", "off"], help = "Show tips on what to try next")]
     hints: Option<String>,
 }
 
-/// The data folder and the options saved in it.
 pub struct Mue {
     pub dir: PathBuf,
     pub config: Value,
@@ -58,6 +47,7 @@ impl Mue {
     pub fn load() -> Result<Self> {
         let dir = dirs::data_local_dir().context("no data folder")?.join("com.muetab.cli");
         fs::create_dir_all(&dir)?;
+
         let config = load(&dir.join("config.json")).unwrap_or_else(|| json!({}));
         Ok(Self { dir, config })
     }
@@ -72,28 +62,31 @@ impl Mue {
         }
     }
 
-    /// Saves any changes, then shows every option.
     pub fn configure(&mut self, changes: Config) -> Result<()> {
-        // Check these now, because the greeting leaves out anything it can't get.
         let given = |option: &Option<String>| option.clone().filter(|value| !value.is_empty());
         if let Some(city) = given(&changes.city) {
             api::weather(&city)?;
         }
+
         if let Some(category) = given(&changes.category) {
             self.photo(Some(&category), "datasaver")?;
         }
+
         if let Some(lang) = given(&changes.lang) {
             self.quote(Some(&lang))?;
         }
+
         let mut changed = false;
         for (name, value) in serde_json::to_value(changes)?.as_object().into_iter().flatten() {
             if !value.is_null() {
                 self.config[name] = value.clone();
                 changed = true;
             }
+
             let value = self.option(name).unwrap_or("-");
             println!("{} {value}", format!("{name:<9}").style(brand()));
         }
+
         if changed {
             fs::write(self.dir.join("config.json"), self.config.to_string())?;
             greeting::refresh(self)?;

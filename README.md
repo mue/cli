@@ -1,6 +1,23 @@
 # MueCLI
 Mue for the command line
 
+## Installing
+On macOS and Linux:
+
+```
+curl -LsSf https://github.com/mue/cli/releases/latest/download/mue-cli-installer.sh | sh
+```
+
+On Windows, in PowerShell:
+
+```
+irm https://github.com/mue/cli/releases/latest/download/mue-cli-installer.ps1 | iex
+```
+
+Run it again to update. You can also download it from the [releases page](https://github.com/mue/cli/releases), or run `cargo install --git https://github.com/mue/cli` if you have Rust.
+
+## Using it
+
 ```
 mue                                        # a new tab, in your terminal
 
@@ -46,3 +63,6 @@ cargo install --path .
 cargo test
 cargo test -- --ignored   # uses the live API
 ```
+
+## Releasing
+Set the version in `Cargo.toml`, then push a tag for it, such as `v0.1.0`. GitHub Actions builds everything and publishes the release. The workflow is made by [dist](https://github.com/axodotdev/cargo-dist): change `dist-workspace.toml` and run `dist generate` instead of editing it.

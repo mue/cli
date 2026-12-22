@@ -1,5 +1,3 @@
-//! Quote and photo packs. Installed ones replace the API's quotes and photos.
-
 mod creator;
 
 use std::{
@@ -24,25 +22,26 @@ use creator::{check, create};
 
 #[derive(Subcommand)]
 pub enum Cmd {
-    /// Find packs by name, author or keyword
+    #[command(about = "Find packs by name, author or keyword")]
     Search { query: String },
-    /// Choose which packs to use from a list
+    #[command(about = "Choose which packs to use from a list")]
     Manage,
-    /// Use a pack for quotes or photos
+    #[command(about = "Use a pack for quotes or photos")]
     Add {
-        /// A name from the marketplace, or your own .json file
+        #[arg(help = "A name from the marketplace, or your own .json file")]
         pack: String,
     },
-    /// Stop using a pack
+    #[command(about = "Stop using a pack")]
     Remove { pack: String },
-    /// Make your own pack
+    #[command(about = "Make your own pack")]
     Create,
-    /// Check that a pack is ready to submit
+    #[command(about = "Check that a pack is ready to submit")]
     Check { file: PathBuf },
 }
 
 pub fn run(mue: &Mue, command: Option<Cmd>) -> Result<()> {
     fs::create_dir_all(mue.dir.join("packs"))?;
+
     match command {
         None => list(mue, ""),
         Some(Cmd::Search { query }) => list(mue, &query.to_lowercase()),
@@ -55,11 +54,13 @@ pub fn run(mue: &Mue, command: Option<Cmd>) -> Result<()> {
             }
             greeting::refresh(mue)
         }
+
         Some(Cmd::Remove { pack }) => {
             ensure!(added(mue).contains(&pack), "`{pack}` isn't added");
             remove(mue, &pack)?;
             greeting::refresh(mue)
         }
+
         Some(Cmd::Create) => create(mue),
         Some(Cmd::Check { file }) => {
             check(&file)?;
@@ -69,10 +70,10 @@ pub fn run(mue: &Mue, command: Option<Cmd>) -> Result<()> {
     }
 }
 
-/// Settings and packs that need their own API only work in the extension.
 fn available() -> Result<Vec<Value>> {
     let mut items = api::get("marketplace/items/all", &[])?;
     let Value::Array(mut items) = items["data"].take() else { bail!("no packs found") };
+
     items.retain(|item| item["type"] != "preset_settings" && item["item_count"].as_u64() > Some(0));
     Ok(items)
 }
@@ -88,6 +89,7 @@ fn added(mue: &Mue) -> Vec<String> {
 
 fn list(mue: &Mue, query: &str) -> Result<()> {
     let (items, added) = (available()?, added(mue));
+
     for (kind, title) in [("quote_packs", "Quote packs"), ("photo_packs", "Photo packs")] {
         let mut items = items
             .iter()
@@ -97,9 +99,11 @@ fn list(mue: &Mue, query: &str) -> Result<()> {
             })
             .filter(|item| item["type"] == kind)
             .peekable();
+
         if items.peek().is_some() {
             println!("\n{}", title.style(brand()));
         }
+
         for item in items {
             let name = text(item, "/name").unwrap_or_default();
             let tick = if added.iter().any(|added| added == name) { "✓" } else { " " };
@@ -108,6 +112,7 @@ fn list(mue: &Mue, query: &str) -> Result<()> {
             println!("{} {name:<34} {}", tick.style(brand()), details.dimmed());
         }
     }
+
     println!();
     mue.hint("Choose which to use with `mue marketplace manage`");
     Ok(())
@@ -115,25 +120,29 @@ fn list(mue: &Mue, query: &str) -> Result<()> {
 
 fn manage(mue: &Mue) -> Result<()> {
     let before = added(mue);
-    // Your own packs aren't in the marketplace, so added ones go first.
     let mut names = before.clone();
+
     for item in available()? {
         let name = text(&item, "/name").unwrap_or_default().to_owned();
         if !names.contains(&name) {
             names.push(name);
         }
     }
+
     let ticked: Vec<usize> = (0..before.len()).collect();
     let after = MultiSelect::new("Packs to use", names)
         .with_default(&ticked)
         .with_page_size(15)
         .prompt()?;
+
     for name in before.iter().filter(|name| !after.contains(name)) {
         remove(mue, name)?;
     }
+
     for name in after.iter().filter(|name| !before.contains(name)) {
         add(mue, name)?;
     }
+
     greeting::refresh(mue)
 }
 
@@ -143,6 +152,7 @@ fn add(mue: &Mue, name: &str) -> Result<()> {
     let path = item.and_then(|item| text(item, "/canonical_path"));
     let path = path.with_context(|| format!("no pack called `{name}`"))?;
     let data = api::get(&format!("marketplace/item/{path}"), &[])?["data"].take();
+
     fs::write(pack_path(mue, name), data.to_string())?;
     println!("Added {}", name.style(brand()));
     Ok(())
