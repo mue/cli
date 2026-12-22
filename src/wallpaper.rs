@@ -10,8 +10,8 @@ use anyhow::{Context, Result, anyhow, ensure};
 use serde_json::Value;
 
 use crate::{
-    Mue,
     api::{download, load, text},
+    config::Mue,
 };
 
 const HISTORY: usize = 10;

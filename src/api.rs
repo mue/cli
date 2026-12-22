@@ -8,7 +8,7 @@ use image::DynamicImage;
 use owo_colors::OwoColorize;
 use serde_json::{Value, json};
 
-use crate::{Mue, brand};
+use crate::{brand, config::Mue};
 
 pub fn get(path: &str, query: &[(&str, &str)]) -> Result<Value> {
     let agent: ureq::Agent =

@@ -14,7 +14,11 @@ use image::imageops::FilterType;
 use owo_colors::OwoColorize;
 use serde_json::{Value, json};
 
-use crate::{Mue, api, api::text, brand};
+use crate::{
+    api::{self, text},
+    brand,
+    config::Mue,
+};
 
 /// The photo's size in characters, which are usually twice as tall as they are wide.
 const PHOTO: (u32, u32) = (40, 11);

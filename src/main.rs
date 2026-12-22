@@ -1,18 +1,19 @@
 mod api;
+mod config;
 mod greeting;
 mod marketplace;
 mod wallpaper;
 
-use std::{fs, path::PathBuf};
+use std::path::PathBuf;
 
 use anstream::println;
 use anyhow::{Context, Result};
-use clap::{Args, Parser, Subcommand};
+use clap::{Parser, Subcommand};
 use owo_colors::{OwoColorize, Style};
-use serde::Serialize;
-use serde_json::{Value, json};
+use serde_json::Value;
 
-use api::{format_quote, load, text};
+use api::{format_quote, text};
+use config::{Config, Mue, QUALITIES};
 
 /// Mue for the command line. Run without a command for a new tab in your terminal.
 #[derive(Parser)]
@@ -79,68 +80,13 @@ enum WallpaperCmd {
     Save,
 }
 
-const QUALITIES: [&str; 4] = ["original", "high", "normal", "datasaver"];
-
-#[derive(Args, Serialize)]
-struct Config {
-    /// What to call you
-    #[arg(long)]
-    name: Option<String>,
-    /// Where to show the weather for
-    #[arg(long)]
-    city: Option<String>,
-    #[arg(long, value_parser = ["metric", "imperial"])]
-    units: Option<String>,
-    #[arg(long, value_parser = ["12", "24"])]
-    clock: Option<String>,
-    /// Quote language, such as en or fr
-    #[arg(long)]
-    lang: Option<String>,
-    /// Photo category, such as landscapes
-    #[arg(long)]
-    category: Option<String>,
-    /// Wallpaper quality
-    #[arg(long, value_parser = QUALITIES)]
-    quality: Option<String>,
-    /// Show a photo in the greeting
-    #[arg(long, value_parser = ["on", "off"])]
-    photo: Option<String>,
-    /// Show a quote in the greeting
-    #[arg(long, value_parser = ["on", "off"])]
-    quote: Option<String>,
-    /// Show tips on what to try next
-    #[arg(long, value_parser = ["on", "off"])]
-    hints: Option<String>,
-}
-
-/// The data folder and the options saved in it.
-struct Mue {
-    dir: PathBuf,
-    config: Value,
-}
-
-impl Mue {
-    fn option(&self, name: &str) -> Option<&str> {
-        self.config[name].as_str().filter(|value| !value.is_empty())
-    }
-
-    fn hint(&self, hint: &str) {
-        if self.option("hints") != Some("off") {
-            println!("{}", hint.dimmed());
-        }
-    }
-}
-
 /// Mue's orange.
 fn brand() -> Style {
     Style::new().truecolor(0xff, 0x7a, 0x4d).bold()
 }
 
 fn main() -> Result<()> {
-    let dir = dirs::data_local_dir().context("no data folder")?.join("com.muetab.cli");
-    fs::create_dir_all(&dir)?;
-    let config = load(&dir.join("config.json")).unwrap_or_else(|| json!({}));
-    let mut mue = Mue { dir, config };
+    let mut mue = Mue::load()?;
 
     match Cli::parse().command {
         None => greeting::show(&mue)?,
@@ -181,35 +127,7 @@ fn main() -> Result<()> {
             }
         }
         Some(Cmd::Marketplace { action }) => marketplace::run(&mue, action)?,
-        Some(Cmd::Config(changes)) => configure(&mut mue, changes)?,
-    }
-    Ok(())
-}
-
-fn configure(mue: &mut Mue, changes: Config) -> Result<()> {
-    // Check these now, because the greeting leaves out anything it can't get.
-    let given = |option: &Option<String>| option.clone().filter(|value| !value.is_empty());
-    if let Some(city) = given(&changes.city) {
-        api::weather(&city)?;
-    }
-    if let Some(category) = given(&changes.category) {
-        mue.photo(Some(&category), "datasaver")?;
-    }
-    if let Some(lang) = given(&changes.lang) {
-        mue.quote(Some(&lang))?;
-    }
-    let mut changed = false;
-    for (name, value) in serde_json::to_value(changes)?.as_object().into_iter().flatten() {
-        if !value.is_null() {
-            mue.config[name] = value.clone();
-            changed = true;
-        }
-        let value = mue.option(name).unwrap_or("-");
-        println!("{} {value}", format!("{name:<9}").style(brand()));
-    }
-    if changed {
-        fs::write(mue.dir.join("config.json"), mue.config.to_string())?;
-        greeting::refresh(mue)?;
+        Some(Cmd::Config(changes)) => mue.configure(changes)?,
     }
     Ok(())
 }
