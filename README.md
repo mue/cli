@@ -1,7 +1,15 @@
-# MueCLI
-Mue for the command line
+<h1 align="center">Mue CLI</h1>
+
+<p align="center">Mue for the command line: photos, quotes, weather and wallpapers in your terminal.</p>
+
+<p align="center">
+  <a href="https://muetab.com">Website</a> ·
+  <a href="https://github.com/mue/cli/releases">Releases</a> ·
+  <a href="https://discord.gg/zv8C9F8">Discord</a>
+</p>
 
 ## Installing
+
 On macOS and Linux:
 
 ```
@@ -51,18 +59,29 @@ Quotes and photos come from the packs you add, or from Mue if you have none. The
 
 Turn off tips with `mue config --hints off`.
 
-## Building
+## Development
+
 Install [Rust](https://rustup.rs), then run:
 
 ```
 cargo install --path .
 ```
 
-## Testing
+### Testing
+
 ```
 cargo test
 cargo test -- --ignored   # uses the live API
 ```
 
 ## Releasing
+
 Set the version in `Cargo.toml`, then push a tag for it, such as `v0.1.0`. GitHub Actions builds everything and publishes the release. The workflow is made by [dist](https://github.com/axodotdev/cargo-dist): change `dist-workspace.toml` and run `dist generate` instead of editing it.
+
+## Contributing
+
+Read the [contributing guidelines](https://github.com/mue/.github/blob/main/CONTRIBUTING.md) and [Code of Conduct](https://github.com/mue/.github/blob/main/CODE_OF_CONDUCT.md). For help, join us on [Discord](https://discord.gg/zv8C9F8).
+
+## License
+
+[MIT](LICENSE)
