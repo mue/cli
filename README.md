@@ -1,6 +1,8 @@
+![A new tab, in your terminal. The mue command showing a photo, greeting, quote and the weather](.github/banner.webp)
+
 <h1 align="center">Mue CLI</h1>
 
-<p align="center">Mue for the command line: photos, quotes, weather and wallpapers in your terminal.</p>
+<p align="center">Photos, quotes, weather and wallpapers from Mue, in your terminal.</p>
 
 <p align="center">
   <a href="https://muetab.com">Website</a> ·
@@ -8,25 +10,27 @@
   <a href="https://discord.gg/zv8C9F8">Discord</a>
 </p>
 
+It brings [Mue](https://github.com/mue/mue) to people who spend more time in a terminal than in a browser. Every photo, quote pack and photo pack is the same as in the extension.
+
 ## Installing
 
 On macOS and Linux:
 
-```
+```bash
 curl -LsSf https://github.com/mue/cli/releases/latest/download/mue-cli-installer.sh | sh
 ```
 
 On Windows, in PowerShell:
 
-```
+```powershell
 irm https://github.com/mue/cli/releases/latest/download/mue-cli-installer.ps1 | iex
 ```
 
 Run it again to update. You can also download it from the [releases page](https://github.com/mue/cli/releases), or run `cargo install --git https://github.com/mue/cli` if you have Rust.
 
-## Using it
+## Usage
 
-```
+```bash
 mue                                        # a new tab, in your terminal
 
 mue wallpaper                              # random photo
@@ -63,13 +67,13 @@ Turn off tips with `mue config --hints off`.
 
 Install [Rust](https://rustup.rs), then run:
 
-```
+```bash
 cargo install --path .
 ```
 
 ### Testing
 
-```
+```bash
 cargo test
 cargo test -- --ignored   # uses the live API
 ```
@@ -78,10 +82,12 @@ cargo test -- --ignored   # uses the live API
 
 Set the version in `Cargo.toml`, then push a tag for it, such as `v0.1.0`. GitHub Actions builds everything and publishes the release. The workflow is made by [dist](https://github.com/axodotdev/cargo-dist): change `dist-workspace.toml` and run `dist generate` instead of editing it.
 
-## Contributing
+## Help and contributing
 
-Read the [contributing guidelines](https://github.com/mue/.github/blob/main/CONTRIBUTING.md) and [Code of Conduct](https://github.com/mue/.github/blob/main/CODE_OF_CONDUCT.md). For help, join us on [Discord](https://discord.gg/zv8C9F8).
+Ask questions and share ideas on [Discord](https://discord.gg/zv8C9F8). Found a bug? [Open an issue](https://github.com/mue/cli/issues). For a security problem, follow our [security policy](https://github.com/mue/.github/blob/main/SECURITY.md) instead.
+
+Pull requests are welcome. Read the [contributing guidelines](https://github.com/mue/.github/blob/main/CONTRIBUTING.md) and our [Code of Conduct](https://github.com/mue/.github/blob/main/CODE_OF_CONDUCT.md) first.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © The Mue Authors
